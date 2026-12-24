@@ -1,0 +1,13 @@
+{
+  "schema": "flusso.strategy/v1",
+  "name": "Perpetual funding and basis check",
+  "summary": "Compare signed rates on a common clock and test scheduled cash flows against both sides of a matched spot and perpetual trade.",
+  "kind": "prompt",
+  "markets": [
+    "crypto-spot",
+    "crypto-perpetuals"
+  ],
+  "strategyType": "basis_carry",
+  "decision": "hybrid",
+  "prompt": "skills/crypto-trading/funding-rate-trading/SKILL.md"
+}

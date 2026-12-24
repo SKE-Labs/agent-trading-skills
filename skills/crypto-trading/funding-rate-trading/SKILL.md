@@ -13,8 +13,8 @@ Perpetual futures use venue-specific funding mechanisms to influence alignment w
 
 ## Funding Rate Basics
 
-- **Positive funding**: Longs pay shorts (market is bullish/overleveraged long)
-- **Negative funding**: Shorts pay longs (market is bearish/overleveraged short)
+- **Positive funding**: Longs pay shorts.
+- **Negative funding**: Shorts pay longs.
 - Interval, formula, caps, and settlement are venue-specific. Read the current contract specification before annualizing.
 
 ## Funding Rate Signals
@@ -44,10 +44,12 @@ Perpetual futures use venue-specific funding mechanisms to influence alignment w
 
 ## Workflow
 
-1. **Get current funding rate data**:
+1. **Find notices about funding changes**:
 ```
 get_financial_news(topic="BTC perpetual funding rate Binance Bybit")
 ```
+
+Use news to locate contract changes. Before calculating carry, obtain the venue's contract terms, signed rate per payment, interval, next settlement in UTC and recent settled rates. Label forecasts separately. If only headlines are available, report the missing inputs and leave carry unquantified.
 
 2. **Check spot price and momentum**:
 ```
@@ -55,12 +57,16 @@ get_candles(symbol="BTC/USD", exchange="binance", interval="4h", count=1)
 get_indicators(indicator_code="rsi", symbol="BTC/USD", exchange="binance", interval="4h")
 ```
 
-3. **Assess futures-spot premium**:
+3. **Find context for changes in the premium**:
 ```
 get_financial_news(topic="BTC futures premium spot basis")
 ```
 
+For the long-spot / short-perpetual example, match the underlying, quote currency, timestamp and base quantity. Use the spot ask and perpetual bid at that size for entry. For exit, use the spot bid and perpetual ask. A headline or a candle close cannot establish either spread. Avoid adding the quoted spread again if the calculation already uses those fills.
+
 4. **Calculate net carry** from the venue's actual interval and historical realized rates. Stress a funding flip, spot/perp basis widening, hedge mismatch, and liquidation on either leg.
+
+   Compare the same holding window across contracts. A hypothetical 0.04% per eight hours and 0.01% per hour give 0.005% and 0.01% per hour respectively. Use those equivalents to compare rates. For projected cash, count eligible payments at their actual times or prorate continuous accrual once. A short hold that ends before a discrete payment can receive zero.
 
 5. **Report**: funding regime (extreme/normal), sentiment implication, arb APR if applicable, and any contrarian trade setup with technical confirmation.
 
